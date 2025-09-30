@@ -8,5 +8,18 @@ namespace Model
 {
     public class Customer : BaseEntity
     {
+        private string userName;
+        private int customerPassword;
+        private string mail;
+        private string address;
+        private string phoneNumber;
+        private Countries country;
+
+        public string UserName { get => userName; set => userName = value; }
+        public int CustomerPassword { get => customerPassword; set => customerPassword = value; }
+        public string Mail { get => mail; set => mail = value; }
+        public string Address { get => address; set => address = value; }
+        public string PhoneNumber { get => phoneNumber; set => phoneNumber = value; }
+        public Countries Country { get => country; set => country = value; }
     }
 }
