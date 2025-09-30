@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Kasi DecorA", "Kasi DecorA\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model", "Model\Model.csproj", "{F4DF5F55-14DF-4A1E-9AFB-C2FD32E1F2D1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ViewModel", "ViewModel\ViewModel.csproj", "{94D892FD-675E-471D-9581-D67B848F1015}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{F4DF5F55-14DF-4A1E-9AFB-C2FD32E1F2D1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F4DF5F55-14DF-4A1E-9AFB-C2FD32E1F2D1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F4DF5F55-14DF-4A1E-9AFB-C2FD32E1F2D1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{94D892FD-675E-471D-9581-D67B848F1015}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{94D892FD-675E-471D-9581-D67B848F1015}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{94D892FD-675E-471D-9581-D67B848F1015}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{94D892FD-675E-471D-9581-D67B848F1015}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
