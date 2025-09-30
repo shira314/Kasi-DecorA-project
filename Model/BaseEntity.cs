@@ -6,7 +6,10 @@ using System.Threading.Tasks;
 
 namespace Model
 {
-    internal class BaseEntity
+    public class BaseEntity
     {
+        private int id;
+
+        public int Id { get => id; set => id = value; }
     }
 }
