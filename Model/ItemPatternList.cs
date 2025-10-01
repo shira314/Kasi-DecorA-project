@@ -6,7 +6,12 @@ using System.Threading.Tasks;
 
 namespace Model
 {
-    internal class ItemPatternList
+    public class ItemPatternList : List<ItemPattern>
+
     {
+        public ItemPatternList() { }
+        public ItemPatternList(IEnumerable<ItemPattern> list) : base(list) { }
+        public ItemPatternList(IEnumerable<BaseEntity> list) : base(list.Cast<ItemPattern>().ToList()) { }
+
     }
 }
