@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Model
 {
-    public class SubscriptionCustomer : BaseEntity
+    public class SubscriptionCustomer : Customer
     {
         private DateTime startDate;
 
