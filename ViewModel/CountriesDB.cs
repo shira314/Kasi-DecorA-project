@@ -10,7 +10,7 @@ namespace ViewModel
     {
         public CountriesList SelectAll()
         {
-            command.CommandText = $"SELECT *  FROM CountriesTbl";
+            command.CommandText = $"SELECT *  FROM Countries";
 
           CountriesList CountriesList = new CountriesList(base.Select());
             return CountriesList;
@@ -23,8 +23,6 @@ namespace ViewModel
             base.CreateModel(entity);
             return entity;
         }
-
-
         protected override BaseEntity NewEntity()
         {
             return new Countries();

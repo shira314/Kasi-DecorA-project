@@ -10,5 +10,10 @@ namespace Model
     {
         private string countryName;
         public string CountryName { get => countryName; set => countryName = value; }
+
+        public override string ToString()
+        {
+            return base.ToString() + CountryName;
+        }
     }
 }
