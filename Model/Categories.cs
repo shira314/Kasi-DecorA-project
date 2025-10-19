@@ -11,5 +11,10 @@ namespace Model
         private string categoryName;
 
         public string CategoryName { get => categoryName; set => categoryName = value; }
+
+        public override string ToString()
+        {
+            return base.ToString() + categoryName;
+        }
     }
 }

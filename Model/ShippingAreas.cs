@@ -17,5 +17,9 @@ namespace Model
         public Countries Country { get => country; set => country = value; }
         public int ShippingPrice { get => shippingPrice; set => shippingPrice = value; }
         public int ShippingTime { get => shippingTime; set => shippingTime = value; }
+        public override string ToString()
+        {
+            return base.ToString() + Item +" ,"+ country + " ," + shippingPrice + " ," +shippingTime;
+        }
     }
 }

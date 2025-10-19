@@ -17,5 +17,9 @@ namespace Model
         public int CardNumber { get => cardNumber; set => cardNumber = value; }
         public DateTime ExpirationDate { get => expirationDate; set => expirationDate = value; }
         public int Backdigits { get => backdigits; set => backdigits = value; }
+        public override string ToString()
+        {
+            return base.ToString() + customer + "," + cardNumber + "," + expirationDate + "," + backdigits;
+        }
     }
 }

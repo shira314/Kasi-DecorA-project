@@ -13,5 +13,9 @@ namespace Model
 
         public Customer Customer { get => customer; set => customer = value; }
         public DateTime OrderDate { get => orderDate; set => orderDate = value; }
+        public override string ToString()
+        {
+            return base.ToString() + customer+","+orderDate;
+        }
     }
 }

@@ -11,5 +11,9 @@ namespace Model
         private DateTime startDate;
 
         public DateTime StartDate { get => startDate; set => startDate = value; }
+        public override string ToString()
+        {
+            return base.ToString() + startDate;
+        }
     }
 }

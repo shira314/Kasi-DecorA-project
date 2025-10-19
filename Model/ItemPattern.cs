@@ -11,5 +11,9 @@ namespace Model
         private string pattern;
 
         public string Pattern { get => pattern; set => pattern = value; }
+        public override string ToString()
+        {
+            return base.ToString() + pattern;
+        }
     }
 }

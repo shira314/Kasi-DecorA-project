@@ -21,5 +21,10 @@ namespace Model
         public string Address { get => address; set => address = value; }
         public string PhoneNumber { get => phoneNumber; set => phoneNumber = value; }
         public Countries Country { get => country; set => country = value; }
+
+        public override string ToString()
+        {
+            return base.ToString() + userName + " ," + customerPassword + " ," + mail + " ," + address + " ," +phoneNumber + " ," + country;
+        }
     }
 }

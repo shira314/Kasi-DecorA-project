@@ -21,5 +21,9 @@ namespace Model
         public string Picture { get => picture; set => picture = value; }
         public string Description { get => description; set => description = value; }
         public int QuantityInStock { get => quantityInStock; set => quantityInStock = value; }
+        public override string ToString()
+        {
+            return base.ToString() + productName + " ," +category + " ," +Price + " ," +picture + " ," +description + " ," +quantityInStock;
+        }
     }
 }

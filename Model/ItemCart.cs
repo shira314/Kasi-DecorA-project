@@ -23,5 +23,10 @@ namespace Model
         public ItemColor Color { get => color; set => color = value; }
         public ItemPattern Pattern { get => pattern; set => pattern = value; }
         public string Lettering { get => lettering; set => lettering = value; }
+
+        public override string ToString()
+        {
+            return base.ToString() + order + " ," +item + " ," +customer + " ," +amount + " ," +color + " ," +pattern + " ," +lettering;
+        }
     }
 }

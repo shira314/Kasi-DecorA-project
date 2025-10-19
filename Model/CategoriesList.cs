@@ -13,5 +13,6 @@ namespace Model
         public CategoriesList(IEnumerable<Categories> list) : base(list) { }
         public CategoriesList(IEnumerable<BaseEntity> list) : base(list.Cast<Categories>().ToList()) { }
 
+       
     }
 }

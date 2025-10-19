@@ -11,5 +11,9 @@ namespace Model
         private string colorName;
 
         public string ColorName { get => colorName; set => colorName = value; }
+        public override string ToString()
+        {
+            return base.ToString() + colorName;
+        }
     }
 }
