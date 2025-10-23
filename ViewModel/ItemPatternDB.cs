@@ -1,0 +1,42 @@
+﻿using static ViewModel.BaseDB;
+using System.Data;
+using System.Data.OleDb;
+using Model;
+
+namespace ViewModel
+{
+    public class ItemPatternDB : BaseDB
+
+    {
+        public ItemPatternList SelectAll()
+        {
+            command.CommandText = $"SELECT *  FROM ItemPattern";
+
+            ItemPatternList ItemPatternList = new ItemPatternList(base.Select());
+            return ItemPatternList;
+        }
+
+        protected override BaseEntity CreateModel(BaseEntity entity)
+        {
+            ItemPattern c = entity as ItemPattern;
+            c.Pattern = reader["pattern"].ToString();
+            base.CreateModel(entity);
+            return entity;
+        }
+        protected override BaseEntity NewEntity()
+        {
+            return new ItemPattern();
+        }
+
+        static private ItemPatternList listItP = new ItemPatternList();
+        public static ItemPattern SelectById(int id)
+        {
+            ItemPatternDB db = new ItemPatternDB();
+            listItP = db.SelectAll();
+
+            ItemPattern Pattern = listItP.Find(item => item.Id == id);
+            return Pattern;
+        }
+
+    }
+}
