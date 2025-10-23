@@ -8,15 +8,15 @@ namespace Model
 {
       public class ShippingAreas : BaseEntity
     {
-        private Items Item;
+        private Items item;
         private Countries country;
-        private int shippingPrice;
-        private int shippingTime;
+        private string shippingPrice;
+        private string shippingTime;
 
-        public Items Item1 { get => Item; set => Item = value; }
+        public Items Item { get => item; set => item = value; }
         public Countries Country { get => country; set => country = value; }
-        public int ShippingPrice { get => shippingPrice; set => shippingPrice = value; }
-        public int ShippingTime { get => shippingTime; set => shippingTime = value; }
+        public string ShippingPrice { get => shippingPrice; set => shippingPrice = value; }
+        public string ShippingTime { get => shippingTime; set => shippingTime = value; }
         public override string ToString()
         {
             return base.ToString() + Item +" ,"+ country + " ," + shippingPrice + " ," +shippingTime;

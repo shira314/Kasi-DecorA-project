@@ -10,17 +10,17 @@ namespace Model
     {
         private string productName;
         private Categories category;
-        private int Price;
+        private string price;
         private string picture;
         private string description;
-        private int quantityInStock;
+        private string quantityInStock;
 
         public string ProductName { get => productName; set => productName = value; }
         public Categories Category { get => category; set => category = value; }
-        public int Price1 { get => Price; set => Price = value; }
+        public string Price { get => price; set => price = value; }
         public string Picture { get => picture; set => picture = value; }
         public string Description { get => description; set => description = value; }
-        public int QuantityInStock { get => quantityInStock; set => quantityInStock = value; }
+        public string QuantityInStock { get => quantityInStock; set => quantityInStock = value; }
         public override string ToString()
         {
             return base.ToString() + productName + " ," +category + " ," +Price + " ," +picture + " ," +description + " ," +quantityInStock;

@@ -1,0 +1,43 @@
+﻿using static ViewModel.BaseDB;
+using System.Data;
+using System.Data.OleDb;
+using Model;
+
+namespace ViewModel
+{
+    public class ItemColorDB : BaseDB
+
+    {
+        public ItemColorList SelectAll()
+        {
+            command.CommandText = $"SELECT *  FROM ItemColor";
+
+            ItemColorList ItemColorList = new ItemColorList(base.Select());
+            return ItemColorList;
+        }
+
+        protected override BaseEntity CreateModel(BaseEntity entity)
+        {
+            ItemColor c = entity as ItemColor;
+            c.ColorName = reader["colorName"].ToString();
+            base.CreateModel(entity);
+            return entity;
+        }
+        protected override BaseEntity NewEntity()
+        {
+            return new ItemColor();
+        }
+
+        static private ItemColorList listItC = new ItemColorList();
+        public static ItemColor SelectById(int id)
+        {
+            ItemColorDB db = new ItemColorDB();
+            listItC = db.SelectAll();
+
+            ItemColor Color = listItC.Find(item => item.Id == id);
+            return Color ;
+        }
+
+
+    }
+}

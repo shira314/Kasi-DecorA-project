@@ -16,6 +16,8 @@ namespace ViewModel
             return CountriesList;
         }
 
+
+
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             Countries c = entity as Countries;
@@ -26,6 +28,15 @@ namespace ViewModel
         protected override BaseEntity NewEntity()
         {
             return new Countries();
+        }
+        static private CountriesList listCo = new CountriesList();
+        public static Countries SelectById(int id)
+        {
+            CountriesDB db = new CountriesDB();
+            listCo = db.SelectAll();
+
+            Countries Co = listCo.Find(item => item.Id == id);
+            return Co;
         }
 
     }
