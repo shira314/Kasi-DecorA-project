@@ -5,12 +5,12 @@ using Model;
 
 namespace ViewModel
 {
-    public class SubscriptionCustomerDB : BaseDB
+    public class SubscriptionCustomerDB : CustomerDB
 
     {
         public SubscriptionCustomerList SelectAll()
         {
-            command.CommandText = $"SELECT *  FROM SubscriptionCustomer";
+            command.CommandText = $"SELECT SubscriptionCustomer.id, SubscriptionCustomer.startDate, Customer.id AS Expr1, Customer.userName, Customer.customerPassword, Customer.mail, Customer.address, Customer.phoneNumber, Customer.idCountry\r\nFROM     (SubscriptionCustomer INNER JOIN\r\n                  Customer ON SubscriptionCustomer.id = Customer.id)";
 
             SubscriptionCustomerList SubscriptionCustomerList = new SubscriptionCustomerList(base.Select());
             return SubscriptionCustomerList;

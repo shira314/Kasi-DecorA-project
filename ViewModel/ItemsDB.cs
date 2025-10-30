@@ -11,7 +11,7 @@ namespace ViewModel
     {
         public ItemsList SelectAll()
         {
-            command.CommandText = $"SELECT * FROM Items";
+            command.CommandText = $"SELECT Items.Id, Items.productName, Items.idCategories, Items.price, Items.picture, Items.quantityInStock, Categories.CategoryName, ItemCart.idOrder, ItemCart.idItems, ItemCart.idCustomer, ItemCart.amount, ItemCart.idItemColor, \r\n                  ItemCart.idItemPattern, ItemCart.lettering, Items.description, ShippingAreas.idItems AS Expr1, ShippingAreas.idCountry, ShippingAreas.shippingPrice, ShippingAreas.shippingTime\r\nFROM     (((Items INNER JOIN\r\n                  Categories ON Items.idCategories = Categories.id) INNER JOIN\r\n                  ShippingAreas ON Items.Id = ShippingAreas.idItems) INNER JOIN\r\n                  ItemCart ON Items.Id = ItemCart.idItems)";
             ItemsList ItemsList = new ItemsList(base.Select());
             return ItemsList;
         }
@@ -39,6 +39,21 @@ namespace ViewModel
 
             Items g = list.Find(item => item.Id == id);
             return g;
+        }
+
+        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            throw new NotImplementedException();
+        }
+
+        protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            throw new NotImplementedException();
+        }
+
+        protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            throw new NotImplementedException();
         }
 
         //שלב ב

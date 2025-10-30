@@ -39,5 +39,65 @@ namespace ViewModel
             return C;
         }
 
+        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            Categories c = entity as Categories;
+            if (c != null)
+            {
+                string sqlStr = $"DELETE FROM Categories where id=@pid";
+
+                command.CommandText = sqlStr;
+                command.Parameters.Add(new OleDbParameter("@pid", c.Id));
+            }
+        }
+
+        protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            Categories c = entity as Categories;
+            if (c != null)
+            {
+                string sqlStr = $"Insert INTO  Categories (CategoryName) VALUES (@cName)";
+
+                command.CommandText = sqlStr;
+                command.Parameters.Add(new OleDbParameter("@cName", c.CategoryName));
+            }
+        }
+
+        protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            Categories c = entity as Categories;
+            if (c != null)
+            {
+                string sqlStr = $"UPDATE Categories  SET CategoryName=@cName WHERE ID=@id";
+
+                command.CommandText = sqlStr;
+                command.Parameters.Add(new OleDbParameter("@cName", c.CategoryName));
+                command.Parameters.Add(new OleDbParameter("@id", c.Id));
+            }
+        }
+        //protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
+        //{
+        //    Categories c = entity as Categories;
+        //    if (c != null)
+        //    {
+        //        string sqlStr = $"DELETE FROM Categories where id=@pid";
+
+        //        command.CommandText = sqlStr;
+        //        command.Parameters.Add(new OleDbParameter("@pid", c.Id));
+        //    }
+        //}
+        //protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
+        //{
+        //    Categories c = entity as Categories;
+        //    if (c != null)
+        //    {
+        //        string sqlStr = $"Insert INTO  Categories (CategoryName) VALUES (@cName)";
+
+        //        command.CommandText = sqlStr;
+        //        command.Parameters.Add(new OleDbParameter("@cName", c.CategoryName));
+        //    }
+        //}
+
+        
     }
 }
