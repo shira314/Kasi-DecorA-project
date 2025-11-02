@@ -67,7 +67,23 @@ namespace ViewModel
 
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            ItemCart c = entity as ItemCart;
+            if (c != null)
+            {
+                string sqlStr = $"UPDATE ItemCart  SET Amount=@cName, Lettering=@aName, idOrder=@bName, idItems=@dName, idCustomer=@eName, idColor=@ccode, idPattern=@pcode " +
+                    $"WHERE ID=@id";
+
+
+                command.CommandText = sqlStr;
+                command.Parameters.Add(new OleDbParameter("@cName", c.Amount));
+                command.Parameters.Add(new OleDbParameter("@aName", c.Lettering));
+                command.Parameters.Add(new OleDbParameter("@bName", c.Order.Id));
+                command.Parameters.Add(new OleDbParameter("@dName", c.Item.Id));
+                command.Parameters.Add(new OleDbParameter("@eName", c.Customer.Id));
+                command.Parameters.Add(new OleDbParameter("@ccode", c.Color.Id));
+                command.Parameters.Add(new OleDbParameter("@pcode", c.Pattern.Id));
+                command.Parameters.Add(new OleDbParameter("@id", c.Id));
+            }
         }
         //שלב ב
         //protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)

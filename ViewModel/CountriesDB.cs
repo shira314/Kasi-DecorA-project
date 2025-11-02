@@ -51,7 +51,15 @@ namespace ViewModel
 
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            Countries c = entity as Countries;
+            if (c != null)
+            {
+                string sqlStr = $"UPDATE Countries  SET CountryName=@cName WHERE ID=@id";
+
+                command.CommandText = sqlStr;
+                command.Parameters.Add(new OleDbParameter("@cName", c.CountryName));
+                command.Parameters.Add(new OleDbParameter("@id", c.Id));
+            }
         }
     }
 }

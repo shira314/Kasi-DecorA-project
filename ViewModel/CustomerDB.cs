@@ -53,7 +53,22 @@ namespace ViewModel
 
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            Customer c = entity as Customer;
+            if (c != null)
+            {
+                string sqlStr = $"UPDATE Customer  SET userName=@cName, CustomerPassword=@aName, Mail=@bName, address=@dName, PhoneNumber=@eName, idCountry=@code "+
+                    $"WHERE ID=@id";
+
+
+                command.CommandText = sqlStr;
+                command.Parameters.Add(new OleDbParameter("@cName", c.UserName));
+                command.Parameters.Add(new OleDbParameter("@aName", c.CustomerPassword));
+                command.Parameters.Add(new OleDbParameter("@bName", c.Mail));
+                command.Parameters.Add(new OleDbParameter("@dName", c.Address));
+                command.Parameters.Add(new OleDbParameter("@eName", c.PhoneNumber));
+                command.Parameters.Add(new OleDbParameter("@code", c.Country.Id));
+                command.Parameters.Add(new OleDbParameter("@id", c.Id));
+            }
         }
 
         //שלב ב

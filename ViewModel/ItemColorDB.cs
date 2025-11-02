@@ -35,7 +35,7 @@ namespace ViewModel
             listItC = db.SelectAll();
 
             ItemColor Color = listItC.Find(item => item.Id == id);
-            return Color ;
+            return Color;
         }
 
         protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
@@ -50,7 +50,16 @@ namespace ViewModel
 
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            ItemColor c = entity as ItemColor;
+            if (c != null)
+            {
+                string sqlStr = $"UPDATE ItemColor  SET ColorName=@cName WHERE ID=@id";
+
+                command.CommandText = sqlStr;
+                command.Parameters.Add(new OleDbParameter("@cName", c.ColorName));
+                command.Parameters.Add(new OleDbParameter("@id", c.Id));
+            }
         }
     }
-}
+
+    }

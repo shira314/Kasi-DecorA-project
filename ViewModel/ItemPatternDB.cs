@@ -50,7 +50,15 @@ namespace ViewModel
 
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            ItemPattern c = entity as ItemPattern;
+            if (c != null)
+            {
+                string sqlStr = $"UPDATE ItemPattern  SET pattern=@cName WHERE ID=@id";
+
+                command.CommandText = sqlStr;
+                command.Parameters.Add(new OleDbParameter("@cName", c.Pattern));
+                command.Parameters.Add(new OleDbParameter("@id", c.Id));
+            }
         }
     }
 }
