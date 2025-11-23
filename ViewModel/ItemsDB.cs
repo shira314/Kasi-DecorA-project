@@ -11,86 +11,92 @@ namespace ViewModel
     {
         public ItemsList SelectAll()
         {
-            command.CommandText = $"SELECT Items.Id, Items.productName, Items.idCategories, Items.price, Items.picture, Items.quantityInStock, Categories.CategoryName, ItemCart.idOrder, ItemCart.idItems, ItemCart.idCustomer, ItemCart.amount, ItemCart.idItemColor, \r\n                  ItemCart.idItemPattern, ItemCart.lettering, Items.description, ShippingAreas.idItems AS Expr1, ShippingAreas.idCountry, ShippingAreas.shippingPrice, ShippingAreas.shippingTime\r\nFROM     (((Items INNER JOIN\r\n                  Categories ON Items.idCategories = Categories.id) INNER JOIN\r\n                  ShippingAreas ON Items.Id = ShippingAreas.idItems) INNER JOIN\r\n                  ItemCart ON Items.Id = ItemCart.idItems)";
-            ItemsList ItemsList = new ItemsList(base.Select());
-            return ItemsList;
+            command.CommandText =
+                @"SELECT Items.Id, Items.productName, Items.idCategories, Items.price, Items.picture,
+                     Items.quantityInStock, Items.description, Categories.CategoryName
+              FROM Items
+              INNER JOIN Categories ON Items.idCategories = Categories.id";
+
+            return new ItemsList(base.Select()); // base.Select() מבצע את קריאת הנתונים
         }
+
+        // --- CreateModel: ממפה את השדות מה‑DataReader ל‑Items ---
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             Items p = entity as Items;
+            p.Id = (int)reader["Id"];
             p.ProductName = reader["productName"].ToString();
             p.Price = reader["price"].ToString();
             p.Picture = reader["picture"].ToString();
             p.Description = reader["description"].ToString();
             p.QuantityInStock = reader["quantityInStock"].ToString();
             p.Category = CategoriesDB.SelectById((int)reader["idCategories"]);
-            base.CreateModel(entity);
+
+            base.CreateModel(entity); // אם BaseDB עושה עוד עיבוד
             return p;
         }
+
         protected override BaseEntity NewEntity()
         {
             return new Items();
         }
-        static private ItemsList list = new ItemsList();
+
+        // --- SelectById: מחזיר פריט לפי ID ---
         public static Items SelectById(int id)
         {
             ItemsDB db = new ItemsDB();
-            list = db.SelectAll();
-
-            Items g = list.Find(item => item.Id == id);
-            return g;
+            ItemsList list = db.SelectAll();
+            return list.Find(item => item.Id == id);
         }
 
-        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
-        {
-            throw new NotImplementedException();
-        }
-
+        // --- Insert: יוצרת SQL עבור Insert ---
         protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            Items p = entity as Items;
+            if (p != null)
+            {
+                string sqlStr = @"INSERT INTO Items 
+                              (productName, idCategories, price, picture, description, quantityInStock)
+                              VALUES (@name, @cat, @price, @pic, @desc, @qty)";
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@name", p.ProductName));
+                cmd.Parameters.Add(new OleDbParameter("@cat", p.Category.Id));
+                cmd.Parameters.Add(new OleDbParameter("@price", p.Price));
+                cmd.Parameters.Add(new OleDbParameter("@pic", p.Picture));
+                cmd.Parameters.Add(new OleDbParameter("@desc", p.Description));
+                cmd.Parameters.Add(new OleDbParameter("@qty", p.QuantityInStock));
+            }
         }
 
+        // --- Update: יוצרת SQL עבור Update ---
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            Items c = entity as Items;
+            if (c != null)
+            {
+                string sqlStr = @"UPDATE Items SET productName=@name, price=@price, picture=@pic,
+                              description=@desc, quantityInStock=@qty, idCategories=@cat
+                              WHERE Id=@id";
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@name", c.ProductName));
+                cmd.Parameters.Add(new OleDbParameter("@price", c.Price));
+                cmd.Parameters.Add(new OleDbParameter("@pic", c.Picture));
+                cmd.Parameters.Add(new OleDbParameter("@desc", c.Description));
+                cmd.Parameters.Add(new OleDbParameter("@qty", c.QuantityInStock));
+                cmd.Parameters.Add(new OleDbParameter("@cat", c.Category.Id));
+                cmd.Parameters.Add(new OleDbParameter("@id", c.Id));
+            }
         }
 
-        //שלב ב
-        //protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"DELETE FROM PersonTbl where id=@pid";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@pid", c.Id));
-        //    }
-        //}
-        //protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"Insert INTO  PersonTbl (PersonName) VALUES (@cName)";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@cName", c.PersonName));
-        //    }
-        //}
-
-        //protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"UPDATE PersonTbl  SET PersonName=@cName WHERE ID=@id";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@cName", c.PersonName));
-        //        command.Parameters.Add(new OleDbParameter("@id", c.Id));
-        //    }
-        //}
+        // --- Delete: יוצרת SQL עבור Delete ---
+        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            Items c = entity as Items;
+            if (c != null)
+            {
+                cmd.CommandText = "DELETE FROM Items WHERE Id=@pid";
+                cmd.Parameters.Add(new OleDbParameter("@pid", c.Id));
+            }
+        }
     }
 }

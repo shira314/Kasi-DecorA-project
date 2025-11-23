@@ -19,7 +19,7 @@ namespace Model
         public string ShippingTime { get => shippingTime; set => shippingTime = value; }
         public override string ToString()
         {
-            return base.ToString() + Item +" ,"+ country + " ," + shippingPrice + " ," +shippingTime;
+            return $"ID: {Id}, Price: {ShippingPrice}, Time: {ShippingTime}, Item: {Item.ProductName}, Country: {Country.CountryName}";
         }
     }
 }

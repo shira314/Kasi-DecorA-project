@@ -4,122 +4,108 @@ using System.Data.OleDb;
 using Model;
 namespace ViewModel
 {
+    using System;
+    using System.Data.OleDb;
+
     public class ItemCartDB : BaseDB
     {
+        // --- SelectAll ---
         public ItemCartList SelectAll()
         {
-            command.CommandText = 
-                $"SELECT Customer.userName, Customer.customerPassword, Customer.mail, Customer.address, Customer.phoneNumber, Customer.idCountry, ItemCart.id, ItemCart.idOrder, ItemCart.idItems, ItemCart.idCustomer, ItemCart.amount, " +
-                $"ItemCart.idItemColor, ItemCart.idItemPattern, ItemCart.lettering, ItemColor.colorName, ItemPattern.pattern, [Order].idCustomer, [Order].orderDate, Items.productName, Items.idCategories, Items.price, Items.picture,  Items.description, Items.quantityInStock " +
-                $"FROM(((((Customer INNER JOIN ItemCart ON Customer.id = ItemCart.idCustomer) INNER JOIN " +
-                $"ItemColor ON ItemCart.idItemColor = ItemColor.id) INNER JOIN " +
-                $"ItemPattern ON ItemCart.idItemPattern = ItemPattern.id) INNER JOIN " +
-                $"Items ON ItemCart.idItems = Items.Id) INNER JOIN " +
-                $"[Order] ON Customer.id = [Order].idCustomer AND ItemCart.idOrder = [Order].id)";
-            //command.CommandText = $"SELECT Customer.id, Customer.userName, Customer.customerPassword, Customer.mail, Customer.address, Customer.phoneNumber, Customer.idCountry, ItemCart.idOrder, ItemCart.idItems, ItemCart.idCustomer, ItemCart.amount, " +
-            //                     $" ItemCart.idItemColor, ItemCart.idItemPattern, ItemCart.lettering, ItemColor.colorName, Items.productName, Items.idCategories, Items.price, Items.picture, Items.description, Items.quantityInStock, ItemPattern.pattern, " +
-            //                     $" [Order].orderDate " +
-            //                     $" FROM     (((((Customer INNER JOIN " +
-            //                     $" ItemCart ON Customer.id = ItemCart.idCustomer) INNER JOIN " +
-            //                     $" ItemColor ON ItemCart.idItemColor = ItemColor.id) INNER JOIN " +
-            //                     $" ItemPattern ON ItemCart.idItemPattern = ItemPattern.id) INNER JOIN " +
-            //                     $" Items ON ItemCart.idItems = Items.Id) INNER JOIN" +
-            //                     $" [Order] ON Customer.id = [Order].idCustomer AND ItemCart.idOrder = [Order].id)";
-            ItemCartList ItemCartList = new ItemCartList(base.Select());
-            return ItemCartList;
+            command.CommandText =
+                @"SELECT ItemCart.id, ItemCart.amount, ItemCart.lettering, ItemCart.idOrder, ItemCart.idItems, ItemCart.idCustomer, 
+                     ItemCart.idItemColor, ItemCart.idItemPattern
+              FROM ItemCart";
+
+            return new ItemCartList(base.Select());
         }
+
+        // --- CreateModel ---
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             ItemCart p = entity as ItemCart;
+
+            // ❗ חובה – הגדרת ה-ID
+            p.Id = (int)reader["id"];
             p.Amount = reader["amount"].ToString();
             p.Lettering = reader["lettering"].ToString();
-            p.Item = ItemsDB.SelectById((int)reader["idItems"]);
-            p.Customer = CustomerDB.SelectById((int)reader["ItemCart.idCustomer"]);
             p.Order = OrderDB.SelectById((int)reader["idOrder"]);
+            p.Item = ItemsDB.SelectById((int)reader["idItems"]);
+            p.Customer = CustomerDB.SelectById((int)reader["idCustomer"]);
             p.Color = ItemColorDB.SelectById((int)reader["idItemColor"]);
             p.Pattern = ItemPatternDB.SelectById((int)reader["idItemPattern"]);
+
             base.CreateModel(entity);
             return p;
         }
+
         protected override BaseEntity NewEntity()
         {
             return new ItemCart();
         }
-        static private ItemCartList list = new ItemCartList();
+
+        // --- SelectById ---
         public static ItemCart SelectById(int id)
         {
             ItemCartDB db = new ItemCartDB();
-            list = db.SelectAll();
-
-            ItemCart g = list.Find(item => item.Id == id);
-            return g;
+            ItemCartList list = db.SelectAll();
+            return list.Find(item => item.Id == id);
         }
 
-        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
-        {
-            throw new NotImplementedException();
-        }
-
+        // --- Insert ---
         protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            ItemCart p = entity as ItemCart;
+            if (p != null)
+            {
+                string sqlStr =
+                    "INSERT INTO ItemCart (amount, lettering, idOrder, idItems, idCustomer, idItemColor, idItemPattern) " +
+                    "VALUES (@amount, @lettering, @idOrder, @idItems, @idCustomer, @idItemColor, @idItemPattern)";
+
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@amount", p.Amount));
+                cmd.Parameters.Add(new OleDbParameter("@lettering", p.Lettering));
+                cmd.Parameters.Add(new OleDbParameter("@idOrder", p.Order.Id));
+                cmd.Parameters.Add(new OleDbParameter("@idItems", p.Item.Id));
+                cmd.Parameters.Add(new OleDbParameter("@idCustomer", p.Customer.Id));
+                cmd.Parameters.Add(new OleDbParameter("@idItemColor", p.Color.Id));
+                cmd.Parameters.Add(new OleDbParameter("@idItemPattern", p.Pattern.Id));
+            }
         }
 
+        // --- Update ---
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
             ItemCart c = entity as ItemCart;
             if (c != null)
             {
-                string sqlStr = $"UPDATE ItemCart  SET Amount=@cName, Lettering=@aName, idOrder=@bName, idItems=@dName, idCustomer=@eName, idColor=@ccode, idPattern=@pcode " +
-                    $"WHERE ID=@id";
+                string sqlStr =
+                    "UPDATE ItemCart SET amount=@amount, lettering=@lettering, idOrder=@idOrder, idItems=@idItems, " +
+                    "idCustomer=@idCustomer, idItemColor=@idItemColor, idItemPattern=@idItemPattern WHERE id=@id";
 
-
-                command.CommandText = sqlStr;
-                command.Parameters.Add(new OleDbParameter("@cName", c.Amount));
-                command.Parameters.Add(new OleDbParameter("@aName", c.Lettering));
-                command.Parameters.Add(new OleDbParameter("@bName", c.Order.Id));
-                command.Parameters.Add(new OleDbParameter("@dName", c.Item.Id));
-                command.Parameters.Add(new OleDbParameter("@eName", c.Customer.Id));
-                command.Parameters.Add(new OleDbParameter("@ccode", c.Color.Id));
-                command.Parameters.Add(new OleDbParameter("@pcode", c.Pattern.Id));
-                command.Parameters.Add(new OleDbParameter("@id", c.Id));
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@amount", c.Amount));
+                cmd.Parameters.Add(new OleDbParameter("@lettering", c.Lettering));
+                cmd.Parameters.Add(new OleDbParameter("@idOrder", c.Order.Id));
+                cmd.Parameters.Add(new OleDbParameter("@idItems", c.Item.Id));
+                cmd.Parameters.Add(new OleDbParameter("@idCustomer", c.Customer.Id));
+                cmd.Parameters.Add(new OleDbParameter("@idItemColor", c.Color.Id));
+                cmd.Parameters.Add(new OleDbParameter("@idItemPattern", c.Pattern.Id));
+                cmd.Parameters.Add(new OleDbParameter("@id", c.Id));
             }
         }
-        //שלב ב
-        //protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"DELETE FROM PersonTbl where id=@pid";
 
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@pid", c.Id));
-        //    }
-        //}
-        //protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"Insert INTO  PersonTbl (PersonName) VALUES (@cName)";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@cName", c.PersonName));
-        //    }
-        //}
-
-        //protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"UPDATE PersonTbl  SET PersonName=@cName WHERE ID=@id";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@cName", c.PersonName));
-        //        command.Parameters.Add(new OleDbParameter("@id", c.Id));
-        //    }
-        //}
+        // --- Delete ---
+        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            ItemCart c = entity as ItemCart;
+            if (c != null)
+            {
+                string sqlStr = "DELETE FROM ItemCart WHERE id=@pid";
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@pid", c.Id));
+            }
+        }
     }
+
 }

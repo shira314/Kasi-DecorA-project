@@ -7,86 +7,90 @@ using static ViewModel.BaseDB;
 
 namespace ViewModel
 {
+    using System;
+    using System.Data.OleDb;
+
     public class OrderDB : BaseDB
     {
+        // --- SelectAll ---
         public OrderList SelectAll()
         {
-            command.CommandText = $"SELECT [Order].id, ItemCart.idOrder, ItemCart.idItems, ItemCart.idCustomer, ItemCart.amount, ItemCart.idItemColor, ItemCart.idItemPattern, ItemCart.lettering, Customer.userName, Customer.customerPassword, Customer.mail, \r\n                  Customer.address, Customer.phoneNumber, Customer.idCountry, ItemCart.id AS Expr1, Customer.id AS Expr2, [Order].orderDate, [Order].idCustomer AS Expr3\r\nFROM     (([Order] INNER JOIN\r\n                  ItemCart ON [Order].id = ItemCart.idOrder) INNER JOIN\r\n                  Customer ON [Order].idCustomer = Customer.id AND ItemCart.idCustomer = Customer.id)";
-            OrderList OrderList = new OrderList(base.Select());
-            return OrderList;
+            command.CommandText =
+                @"SELECT [Order].id, [Order].orderDate, [Order].idCustomer,
+                     Customer.userName, Customer.customerPassword, Customer.mail,
+                     Customer.address, Customer.phoneNumber, Customer.idCountry
+              FROM [Order]
+              INNER JOIN Customer ON [Order].idCustomer = Customer.id";
+
+            return new OrderList(base.Select());
         }
+
+        // --- CreateModel ---
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             Order p = entity as Order;
+
+            // ❗ חובה – הגדרת ה-ID
+            p.Id = (int)reader["id"];
             p.OrderDate = DateTime.Parse(reader["orderDate"].ToString());
             p.Customer = CustomerDB.SelectById((int)reader["idCustomer"]);
+
             base.CreateModel(entity);
             return p;
         }
+
         protected override BaseEntity NewEntity()
         {
             return new Order();
         }
-        static private OrderList list = new OrderList();
+
+        // --- SelectById ---
         public static Order SelectById(int id)
         {
             OrderDB db = new OrderDB();
-            list = db.SelectAll();
-
-            Order g = list.Find(item => item.Id == id);
-            return g;
+            OrderList list = db.SelectAll();
+            return list.Find(item => item.Id == id);
         }
 
-        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
-        {
-            throw new NotImplementedException();
-        }
-
+        // --- Insert ---
         protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            Order p = entity as Order;
+            if (p != null)
+            {
+                string sqlStr =
+                    "INSERT INTO [Order] (orderDate, idCustomer) VALUES (@orderDate, @idCustomer)";
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@orderDate", p.OrderDate));
+                cmd.Parameters.Add(new OleDbParameter("@idCustomer", p.Customer.Id));
+            }
         }
 
+        // --- Update ---
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            Order c = entity as Order;
+            if (c != null)
+            {
+                string sqlStr = "UPDATE [Order] SET orderDate=@orderDate, idCustomer=@idCustomer WHERE id=@id";
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@orderDate", c.OrderDate));
+                cmd.Parameters.Add(new OleDbParameter("@idCustomer", c.Customer.Id));
+                cmd.Parameters.Add(new OleDbParameter("@id", c.Id));
+            }
         }
 
-        //שלב ב
-        //protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"DELETE FROM PersonTbl where id=@pid";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@pid", c.Id));
-        //    }
-        //}
-        //protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"Insert INTO  PersonTbl (PersonName) VALUES (@cName)";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@cName", c.PersonName));
-        //    }
-        //}
-
-        //protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"UPDATE PersonTbl  SET PersonName=@cName WHERE ID=@id";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@cName", c.PersonName));
-        //        command.Parameters.Add(new OleDbParameter("@id", c.Id));
-        //    }
-        //}
+        // --- Delete ---
+        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            Order c = entity as Order;
+            if (c != null)
+            {
+                string sqlStr = "DELETE FROM [Order] WHERE id=@pid";
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@pid", c.Id));
+            }
+        }
     }
+
 }

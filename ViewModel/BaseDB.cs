@@ -124,7 +124,7 @@ namespace ViewModel
         }
 
         protected abstract void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd);
-        public static List<ChangeEntity> deleted = new List<ChangeEntity>();
+        public  List<ChangeEntity> deleted = new List<ChangeEntity>();
 
 
         public virtual void Delete(BaseEntity entity)
@@ -133,11 +133,13 @@ namespace ViewModel
             if (entity != null & entity.GetType() == reqEntity.GetType())
             {
                 deleted.Add(new ChangeEntity(this.CreateDeletedSQL, entity));
+                
             }
         }
 
         protected abstract void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd);
-        public static List<ChangeEntity> inserted = new List<ChangeEntity>();
+        public  List<ChangeEntity> inserted = new List<ChangeEntity>();
+
 
 
         public virtual void Insert(BaseEntity entity)
@@ -145,12 +147,14 @@ namespace ViewModel
             BaseEntity reqEntity = this.NewEntity();
             if (entity != null & entity.GetType() == reqEntity.GetType())
             {
+                
                 inserted.Add(new ChangeEntity(this.CreateInsertdSQL, entity));
             }
         }
 
+
         protected abstract void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd);
-        public static List<ChangeEntity> updated = new List<ChangeEntity>();
+        public  List<ChangeEntity> updated = new List<ChangeEntity>();
 
 
         public virtual void Update(BaseEntity entity)

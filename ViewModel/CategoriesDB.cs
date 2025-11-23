@@ -41,26 +41,26 @@ namespace ViewModel
 
         protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            //Categories c = entity as Categories;
-            //if (c != null)
-            //{
-            //    string sqlStr = $"DELETE FROM Categories where id=@pid";
+            Categories c = entity as Categories;
+            if (c != null)
+            {
+                string sqlStr = "DELETE FROM Categories WHERE id=@pid";
 
-            //    command.CommandText = sqlStr;
-            //    command.Parameters.Add(new OleDbParameter("@pid", c.Id));
-            //}
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@pid", c.Id));
+            }
         }
 
         protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            //Categories c = entity as Categories;
-            //if (c != null)
-            //{
-            //    string sqlStr = $"Insert INTO  Categories (CategoryName) VALUES (@cName)";
+            Categories c = entity as Categories;
+            if (c != null)
+            {
+                string sqlStr = $"Insert INTO  Categories (CategoryName) VALUES (@cName)";
 
-            //    command.CommandText = sqlStr;
-            //    command.Parameters.Add(new OleDbParameter("@cName", c.CategoryName));
-            //}
+                command.CommandText = sqlStr;
+                command.Parameters.Add(new OleDbParameter("@cName", c.CategoryName));
+            }
         }
 
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)

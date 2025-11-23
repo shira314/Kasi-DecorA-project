@@ -7,86 +7,98 @@ using static ViewModel.BaseDB;
 
 namespace ViewModel
 {
+    using System;
+    using System.Data.OleDb;
+
     public class PaymentDB : BaseDB
     {
+        // --- SelectAll ---
         public PaymentList SelectAll()
         {
-            command.CommandText = $"SELECT Payment.id, Payment.idCustomer, Payment.cardNumber, Payment.expirationDate, Customer.id AS Expr1, Customer.userName, Customer.customerPassword, Customer.mail\r\nFROM     (Payment INNER JOIN\r\n                  Customer ON Payment.idCustomer = Customer.id)";
-            PaymentList PaymentList = new PaymentList(base.Select());
-            return PaymentList;
+            command.CommandText =
+                @"SELECT Payment.id, Payment.cardNumber, Payment.expirationDate, Payment.backdigits, Payment.idCustomer
+              FROM Payment";
+
+            return new PaymentList(base.Select());
         }
+
+        // --- CreateModel ---
         protected override BaseEntity CreateModel(BaseEntity entity)
         {
             Payment p = entity as Payment;
+
+            // ❗ חובה – הגדרת ה-ID
+            p.Id = (int)reader["id"];
+            p.CardNumber = reader["cardNumber"].ToString();
+            p.Backdigits = reader["backdigits"].ToString();
             p.ExpirationDate = DateTime.Parse(reader["expirationDate"].ToString());
             p.Customer = CustomerDB.SelectById((int)reader["idCustomer"]);
+
             base.CreateModel(entity);
             return p;
         }
+
         protected override BaseEntity NewEntity()
         {
             return new Payment();
         }
-        static private PaymentList list = new PaymentList();
+
+        // --- SelectById ---
         public static Payment SelectById(int id)
         {
             PaymentDB db = new PaymentDB();
-            list = db.SelectAll();
-
-            Payment g = list.Find(item => item.Id == id);
-            return g;
+            PaymentList list = db.SelectAll();
+            return list.Find(item => item.Id == id);
         }
 
-        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
-        {
-            throw new NotImplementedException();
-        }
-
+        // --- Insert ---
         protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            Payment p = entity as Payment;
+            if (p != null)
+            {
+                string sqlStr =
+                    "INSERT INTO Payment (CardNumber, ExpirationDate, Backdigits, idCustomer) " +
+                    "VALUES (@cardNumber, @expirationDate, @backdigits, @idCustomer)";
+
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@cardNumber", p.CardNumber));
+                cmd.Parameters.Add(new OleDbParameter("@expirationDate", p.ExpirationDate));
+                cmd.Parameters.Add(new OleDbParameter("@backdigits", p.Backdigits));
+                cmd.Parameters.Add(new OleDbParameter("@idCustomer", p.Customer.Id));
+            }
         }
 
+        // --- Update ---
         protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
         {
-            throw new NotImplementedException();
+            Payment p = entity as Payment;
+            if (p != null)
+            {
+                string sqlStr =
+                    "UPDATE Payment SET CardNumber=@cardNumber, ExpirationDate=@expirationDate, Backdigits=@backdigits, idCustomer=@idCustomer " +
+                    "WHERE id=@id";
+
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@cardNumber", p.CardNumber));
+                cmd.Parameters.Add(new OleDbParameter("@expirationDate", p.ExpirationDate));
+                cmd.Parameters.Add(new OleDbParameter("@backdigits", p.Backdigits));
+                cmd.Parameters.Add(new OleDbParameter("@idCustomer", p.Customer.Id));
+                cmd.Parameters.Add(new OleDbParameter("@id", p.Id));
+            }
         }
 
-        //שלב ב
-        //protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"DELETE FROM PersonTbl where id=@pid";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@pid", c.Id));
-        //    }
-        //}
-        //protected override void CreateInsertdSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"Insert INTO  PersonTbl (PersonName) VALUES (@cName)";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@cName", c.PersonName));
-        //    }
-        //}
-
-        //protected override void CreateUpdatedSQL(BaseEntity entity, OleDbCommand cmd)
-        //{
-        //    Person c = entity as Person;
-        //    if (c != null)
-        //    {
-        //        string sqlStr = $"UPDATE PersonTbl  SET PersonName=@cName WHERE ID=@id";
-
-        //        command.CommandText = sqlStr;
-        //        command.Parameters.Add(new OleDbParameter("@cName", c.PersonName));
-        //        command.Parameters.Add(new OleDbParameter("@id", c.Id));
-        //    }
-        //}
+        // --- Delete ---
+        protected override void CreateDeletedSQL(BaseEntity entity, OleDbCommand cmd)
+        {
+            Payment p = entity as Payment;
+            if (p != null)
+            {
+                string sqlStr = "DELETE FROM Payment WHERE id=@id";
+                cmd.CommandText = sqlStr;
+                cmd.Parameters.Add(new OleDbParameter("@id", p.Id));
+            }
+        }
     }
+
 }
