@@ -2,6 +2,7 @@
 using System.Security.Cryptography;
 using ViewModel;
 
+Console.WriteLine();
 //CountriesDB db = new CountriesDB();
 //CountriesList dl = db.SelectAll();
 //foreach (var item in dl)

@@ -45,6 +45,7 @@ namespace ViewModel
             connection ??= new OleDbConnection(connectionString);
             command = new OleDbCommand();
             command.Connection = connection;
+            command.CommandTimeout = 300;
         }
 
         protected abstract BaseEntity NewEntity();
@@ -106,7 +107,7 @@ namespace ViewModel
             }
             catch (Exception e)
             {
-                System.Diagnostics.Debug.WriteLine(e.Message + "\nSQL:" + command.CommandText);
+                throw new Exception(e.Message + "\nSQL:" + command.CommandText);
             }
             finally
             {
@@ -218,7 +219,7 @@ namespace ViewModel
             catch (Exception ex)
             {
                 trans.Rollback();
-                System.Diagnostics.Debug.WriteLine(ex.Message + "\n SQL:" + command.CommandText);
+                throw new Exception(ex.Message + "\n SQL:" + command.CommandText);
             }
             finally
             {
